@@ -1,3 +1,4 @@
+from shlex import split
 import sys
 from turtle import position
 from logger import log_event
@@ -9,8 +10,7 @@ from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from circleshape import CircleShape
 from shot import Shot
-
-
+from scoreboard import Scoreboard
 def main():
     pygame.init()
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
@@ -29,6 +29,8 @@ def main():
     player_character = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     AsteroidField()
     Shot.containers = (updatable, drawable, shots)
+    Scoreboard.containers = (updatable, drawable)
+    scoreboard = Scoreboard()
     while True:
         log_state()
         screen.fill("black")
@@ -45,7 +47,8 @@ def main():
                 if shot.collides_with(asteroid):
                     log_event("asteroid_shot")
                     shot.kill()
-                    asteroid.split()
+                    points = asteroid.split()
+                    scoreboard.add_points(points)
         for draw_obj in drawable:
             draw_obj.draw(screen)
         for event in pygame.event.get():
