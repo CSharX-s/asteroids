@@ -42,7 +42,7 @@ class Player(circleshape.CircleShape):
         self.shoot_timer -= dt
         if keys[pygame.K_SPACE]:
             self.shoot()
-
+        self.wrap_position()
     def shoot(self):
         if self.shoot_timer > 0:
             return

@@ -1,5 +1,5 @@
 from turtle import distance
-
+import constants
 import pygame
 
 
@@ -29,3 +29,6 @@ class CircleShape(pygame.sprite.Sprite):
         if self.position.distance_to(other.position) <= self.radius + other.radius:
             return True
         return False
+    def wrap_position(self,):
+        self.position.x = self.position.x % constants.SCREEN_WIDTH
+        self.position.y = self.position.y % constants.SCREEN_HEIGHT

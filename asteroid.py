@@ -11,6 +11,8 @@ class Asteroid(circleshape.CircleShape):
 
     def update(self, dt: float ) -> None:
         self.position += self.velocity * dt
+        self.wrap_position()
+
     def split(self):
         self.kill()
         points = 0
@@ -19,7 +21,7 @@ class Asteroid(circleshape.CircleShape):
         if self.radius < constants.ASTEROID_MAX_RADIUS and self.radius > constants.ASTEROID_MIN_RADIUS:
             points = 2
         if self.radius <= constants.ASTEROID_MIN_RADIUS:
-            points = 3
+            points = 5
             return points
         log_event("asteroid_split")
         angle = random.uniform(20, 50)
