@@ -10,7 +10,7 @@ class Player(circleshape.CircleShape):
         self.shoot_timer = 0
         self.velocity = pygame.Vector2(0, 0)
         self.friction:float = constants.PLAYER_FRICTION # slight drag cuz we gay (so we don't drift for literal eternity or something like that yes)
-
+        self.invulnerability_timer = 0
     def triangle(self) -> list[pygame.Vector2]:
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
         right = pygame.Vector2(0, 1).rotate(self.rotation + 90) * self.radius / 1.5
@@ -19,8 +19,11 @@ class Player(circleshape.CircleShape):
         c = self.position - forward * self.radius + right
         return [a, b, c]
 
-    def draw(self, screen: pygame.Surface) -> None:
-        return pygame.draw.polygon(screen, "white", self.triangle(), constants.LINE_WIDTH)
+    def draw(self, screen):
+        # Blink while invulnerable!
+        if self.invulnerability_timer > 0 and int(self.invulnerability_timer * 10) % 2 == 0:
+            return
+        pygame.draw.polygon(screen, "white", self.triangle(), constants.LINE_WIDTH)
 
     def rotate(self, dt):
         self.rotation += constants.PLAYER_TURN_SPEED * dt
@@ -36,7 +39,8 @@ class Player(circleshape.CircleShape):
         keys = pygame.key.get_pressed()
         self.position += self.velocity * dt
         self.velocity *= self.friction
-
+        if self.invulnerability_timer > 0:
+            self.invulnerability_timer -= dt
         if keys[pygame.K_a]:
             self.rotate(- dt)
         if keys[pygame.K_d]:
@@ -55,3 +59,8 @@ class Player(circleshape.CircleShape):
         self.shoot_timer = constants.PLAYER_SHOOT_COOLDOWN_SECONDS
         shot = Shot(self.position.x, self.position.y)
         shot.velocity = pygame.Vector2(0, 1).rotate(self.rotation) * constants.PLAYER_SHOOT_SPEED
+    def take_damage(self):
+        if self.invulnerability_timer > 0:
+            return False
+        self.invulnerability_timer = 1.5
+        return True

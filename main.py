@@ -38,9 +38,12 @@ def main():
         updatable.update(dt)
         for asteroid in asteroids:
             if asteroid.collides_with(player_character):
-                log_event("player_hit")
-                print("Game over!")
-                sys.exit()
+                if player_character.take_damage():
+                    game_over = scoreboard.lose_life()
+                    if game_over:
+                        log_event("player_hit")
+                        print("Game over!")
+                        sys.exit()
 
         for asteroid in asteroids:
             for shot in shots:
