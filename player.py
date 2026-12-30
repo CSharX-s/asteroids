@@ -8,6 +8,8 @@ class Player(circleshape.CircleShape):
         super().__init__(x, y, constants.PLAYER_RADIUS)
         self.rotation = 0.0
         self.shoot_timer = 0
+        self.velocity = pygame.Vector2(0, 0)
+        self.friction:float = constants.PLAYER_FRICTION # slight drag cuz we gay (so we don't drift for literal eternity or something like that yes)
 
     def triangle(self) -> list[pygame.Vector2]:
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -19,17 +21,21 @@ class Player(circleshape.CircleShape):
 
     def draw(self, screen: pygame.Surface) -> None:
         return pygame.draw.polygon(screen, "white", self.triangle(), constants.LINE_WIDTH)
+
     def rotate(self, dt):
         self.rotation += constants.PLAYER_TURN_SPEED * dt
 
     def move(self, dt):
         unit_vector = pygame.Vector2(0, 1)
         rotated_vector = unit_vector.rotate(self.rotation)
-        rotated_with_speed_vector = rotated_vector * constants.PLAYER_SPEED * dt
-        self.position += rotated_with_speed_vector
+        acceleration = constants.PLAYER_ACCELERATION
+        rotated_with_speed_vector = rotated_vector * acceleration * dt
+        self.velocity += rotated_with_speed_vector
 
     def update(self, dt: float) -> None:
         keys = pygame.key.get_pressed()
+        self.position += self.velocity * dt
+        self.velocity *= self.friction
 
         if keys[pygame.K_a]:
             self.rotate(- dt)
