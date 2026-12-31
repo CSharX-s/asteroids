@@ -2,6 +2,7 @@ import circleshape, constants
 import pygame
 from logger import log_event
 import random
+from debris import Debris
 
 class Asteroid(circleshape.CircleShape):
     def __init__(self, x: float, y: float, radius: float) -> None:
@@ -18,10 +19,22 @@ class Asteroid(circleshape.CircleShape):
         points = 0
         if self.radius >= constants.ASTEROID_MAX_RADIUS:
             points = 1
+            Debris(self.position.x, self.position.y)
+            Debris(self.position.x, self.position.y)
+            Debris(self.position.x, self.position.y)
+            Debris(self.position.x, self.position.y)
+            Debris(self.position.x, self.position.y)
         if self.radius < constants.ASTEROID_MAX_RADIUS and self.radius > constants.ASTEROID_MIN_RADIUS:
             points = 2
+            Debris(self.position.x, self.position.y)
+            Debris(self.position.x, self.position.y)
+            Debris(self.position.x, self.position.y)
+            Debris(self.position.x, self.position.y)
         if self.radius <= constants.ASTEROID_MIN_RADIUS:
             points = 5
+            Debris(self.position.x, self.position.y)
+            Debris(self.position.x, self.position.y)
+            Debris(self.position.x, self.position.y)
             return points
         log_event("asteroid_split")
         angle = random.uniform(20, 50)

@@ -1,9 +1,11 @@
+
+from asyncio import constants
 from shlex import split
 import sys
 from turtle import position
 from logger import log_event
 import pygame
-from constants import SCREEN_HEIGHT, SCREEN_WIDTH
+from constants import SCREEN_HEIGHT, SCREEN_WIDTH, DEBRIS_VALUE
 from logger import log_state
 from player import Player
 from asteroid import Asteroid
@@ -11,6 +13,7 @@ from asteroidfield import AsteroidField
 from circleshape import CircleShape
 from shot import Shot
 from scoreboard import Scoreboard
+from debris import Debris
 def main():
     pygame.init()
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
@@ -23,6 +26,7 @@ def main():
     drawable = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
     shots = pygame.sprite.Group()
+    debris = pygame.sprite.Group()
     Player.containers = (updatable, drawable)
     Asteroid.containers = (asteroids, updatable, drawable)
     AsteroidField.containers = (updatable)
@@ -31,6 +35,7 @@ def main():
     Shot.containers = (updatable, drawable, shots)
     Scoreboard.containers = (updatable, drawable)
     scoreboard = Scoreboard()
+    Debris.containers = (debris, updatable, drawable)
     while True:
         log_state()
         screen.fill("black")
@@ -52,6 +57,12 @@ def main():
                     shot.kill()
                     points = asteroid.split()
                     scoreboard.add_points(points)
+
+        for one_debris in debris:
+            if one_debris.collides_with(player_character):
+                scoreboard.add_points(DEBRIS_VALUE)
+                one_debris.kill()
+
         for draw_obj in drawable:
             draw_obj.draw(screen)
         for event in pygame.event.get():
